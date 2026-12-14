@@ -1,7 +1,10 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
-<title>Stack rush</title>
-<meta name="claude:viewport-fit-sides" content="cover">
-<meta name="claude:search" content="A one-button arcade stacking game with a sky that shifts from night to sunrise as the tower grows. Tap, click or press space to drop a sliding glossy block; overhang is sliced off, perfect drops build a streak and sparkle. Saved best score, sound toggle, glass-style start and game over cards. Similar to Stack or tower-building timing games.">
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Towerlight</title>
+<meta name="description" content="A one-button stacking game with Classic, Zen and Daily modes. Time your taps, build perfect streaks and climb from night into sunrise.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Space+Grotesk:wght@500;700&display=swap">
 <style>
 /* Layout: full-bleed sky canvas behind a centered 480px HUD column.
@@ -45,6 +48,7 @@ canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block
 .stage { position: relative; width: 100%; max-width: 480px; height: 100%; min-width: 0; pointer-events: none; }
 
 .topbar { position: absolute; left: 0; right: 0; top: 14px; display: flex; justify-content: space-between; align-items: center; }
+.right { display: flex; align-items: center; gap: 8px; }
 .pill {
   display: inline-flex; align-items: center; gap: 8px;
   padding: 7px 14px 7px 11px; border-radius: 999px;
@@ -54,6 +58,7 @@ canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block
 }
 .pill svg { width: 18px; height: 18px; color: var(--gold); }
 .pill .lbl { font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); font-weight: 500; }
+.pill.btn { pointer-events: auto; cursor: pointer; color: var(--fg); font-family: var(--label); padding: 8px 14px; font-size: 13px; letter-spacing: 0.04em; }
 .icon-btn {
   pointer-events: auto; cursor: pointer;
   width: 40px; height: 40px; border-radius: 50%; padding: 0;
@@ -61,7 +66,7 @@ canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block
   background: var(--glass); border: 1px solid var(--glass-line); color: var(--fg);
   backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
 }
-.icon-btn:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.icon-btn:focus-visible, .pill.btn:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 .icon-btn svg { width: 20px; height: 20px; }
 .icon-btn.off .waves { display: none; }
 .icon-btn:not(.off) .cross { display: none; }
@@ -85,26 +90,50 @@ canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block
 
 .card {
   position: absolute; left: 50%; top: 58%; transform: translate(-50%, -50%);
-  width: min(88%, 340px); box-sizing: border-box; padding: 26px 24px 24px; text-align: center;
+  width: min(90%, 350px); box-sizing: border-box; padding: 24px 22px 22px; text-align: center;
   background: var(--glass); border: 1px solid var(--glass-line); border-radius: 26px;
   backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
   box-shadow: 0 24px 64px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.14);
 }
-.logo { width: 64px; height: 64px; display: block; margin: 0 auto 10px; }
+.logo { width: 56px; height: 56px; display: block; margin: 0 auto 8px; }
 .eyebrow { margin: 0; font-size: 12px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--muted); }
-.card h1 { margin: 6px 0 8px; font-family: var(--display); font-weight: 600; font-size: 38px; line-height: 1.05; text-wrap: balance; }
-.card .sub { margin: 0; font-size: 15px; line-height: 1.5; color: var(--muted); text-wrap: balance; }
-.stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 18px; }
-.stat { padding: 10px 8px 12px; border-radius: 16px; background: rgba(255, 255, 255, 0.09); border: 1px solid rgba(255, 255, 255, 0.12); }
+.card h1 { margin: 6px 0 8px; font-family: var(--display); font-weight: 600; font-size: 36px; line-height: 1.05; text-wrap: balance; }
+.card .sub { margin: 0; font-size: 14px; line-height: 1.5; color: var(--muted); text-wrap: balance; }
+.stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; }
+.stat { padding: 8px 8px 10px; border-radius: 16px; background: rgba(255, 255, 255, 0.09); border: 1px solid rgba(255, 255, 255, 0.12); }
 .stat .k { font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); }
-.stat .v { margin-top: 2px; font-family: var(--display); font-size: 34px; font-weight: 600; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.stat .v { margin-top: 2px; font-family: var(--display); font-size: 30px; font-weight: 600; line-height: 1.1; font-variant-numeric: tabular-nums; }
 .stat.gold .v { color: var(--gold); }
+
+.modes {
+  pointer-events: auto; display: inline-flex; gap: 4px; padding: 4px; margin-top: 16px; border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.12);
+}
+.seg {
+  cursor: pointer; border: 0; background: transparent; color: var(--muted);
+  font-family: var(--label); font-size: 13px; font-weight: 700; letter-spacing: 0.03em;
+  padding: 8px 15px; border-radius: 999px;
+}
+.seg.on { background: linear-gradient(135deg, var(--gold), #ff9a62); color: #3a1700; }
+.seg:focus-visible, .skin:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.modedesc { margin: 10px 0 0; font-size: 13px; line-height: 1.45; color: var(--muted); text-wrap: balance; }
+.skins { pointer-events: auto; display: flex; justify-content: center; gap: 10px; margin-top: 14px; }
+.skin {
+  cursor: pointer; position: relative; width: 34px; height: 34px; padding: 0; border-radius: 10px;
+  border: 2px solid rgba(255, 255, 255, 0.25);
+}
+.skin.on { border-color: var(--gold); box-shadow: 0 0 0 2px rgba(255, 209, 102, 0.35); }
+.skin.locked { opacity: 0.4; }
+.skin svg { position: absolute; inset: 0; margin: auto; width: 16px; height: 16px; color: #fff; }
+.skinnote { margin: 8px 0 0; min-height: 16px; font-size: 12px; letter-spacing: 0.03em; color: var(--muted); }
 .go {
-  display: inline-block; margin-top: 20px; padding: 13px 30px; border-radius: 999px;
+  display: inline-block; margin-top: 16px; padding: 13px 30px; border-radius: 999px;
   background: linear-gradient(135deg, var(--gold), #ff8a5c); color: #3a1700;
   font-size: 16px; font-weight: 700; letter-spacing: 0.02em;
   box-shadow: 0 10px 28px rgba(255, 138, 92, 0.45);
 }
+@media (max-height: 720px) { .logo { display: none; } }
+@media (max-height: 620px) { .card .sub { display: none; } }
 @media (prefers-reduced-motion: no-preference) {
   .go { animation: breathe 1.4s ease-in-out infinite; }
   .hint { animation: fade 1.6s ease-in-out infinite; }
@@ -117,21 +146,27 @@ canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block
 @keyframes rise { from { opacity: 0; margin-top: 18px; } }
 </style>
 
+<style>:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}[hidden]{display:none!important}</style>
+</head>
+<body>
 <div class="app">
-  <canvas id="c" aria-label="Stack rush game board"></canvas>
+  <canvas id="c" aria-label="Towerlight game board"></canvas>
   <div class="stage">
     <div class="topbar">
       <div class="pill">
         <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2 8l5 4 5-7 5 7 5-4-2 11H4z"/></svg>
         <span class="lbl">Best</span><span id="best">0</span>
       </div>
-      <button class="icon-btn" id="mute" type="button" aria-label="Mute sound" aria-pressed="false">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/>
-          <path class="waves" d="M16.5 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12"/>
-          <path class="cross" d="M16.5 9.5l5 5M21.5 9.5l-5 5"/>
-        </svg>
-      </button>
+      <div class="right">
+        <button class="pill btn" id="end" type="button" hidden>End run</button>
+        <button class="icon-btn" id="mute" type="button" aria-label="Mute sound" aria-pressed="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/>
+            <path class="waves" d="M16.5 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12"/>
+            <path class="cross" d="M16.5 9.5l5 5M21.5 9.5l-5 5"/>
+          </svg>
+        </button>
+      </div>
     </div>
     <div class="scorewrap">
       <div class="score" id="score">0</div>
@@ -148,12 +183,20 @@ canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block
         <rect x="8" y="38" width="48" height="3" rx="1.5" fill="#fff" opacity="0.3"/>
       </svg>
       <p class="eyebrow" id="eb">One button arcade</p>
-      <h1 id="h">Stack rush</h1>
+      <h1 id="h">Towerlight</h1>
       <p class="sub" id="sub">Drop each block as it lines up. Anything that overhangs gets sliced off. Climb from night into sunrise.</p>
       <div class="stats" id="stats" hidden>
         <div class="stat"><div class="k">Blocks</div><div class="v" id="stScore">0</div></div>
         <div class="stat gold"><div class="k">Best</div><div class="v" id="stBest">0</div></div>
       </div>
+      <div class="modes" id="modes" role="group" aria-label="Game mode">
+        <button class="seg" type="button" data-mode="classic">Classic</button>
+        <button class="seg" type="button" data-mode="zen">Zen</button>
+        <button class="seg" type="button" data-mode="daily">Daily</button>
+      </div>
+      <p class="modedesc" id="modeDesc"></p>
+      <div class="skins" id="skins" role="group" aria-label="Block style"></div>
+      <p class="skinnote" id="skinNote"></p>
       <div class="go" id="go">Tap to start</div>
     </div>
   </div>
@@ -161,6 +204,7 @@ canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block
 
 <script>
 (function () {
+  var KEY = 'towerlight';
   var W = 400, H = 28, BASE_MARGIN = 96;
   var cv = document.getElementById('c');
   var ctx = cv.getContext('2d');
@@ -168,6 +212,7 @@ canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block
   var elBest = document.getElementById('best');
   var elStreak = document.getElementById('streak');
   var elHint = document.getElementById('hint');
+  var elEnd = document.getElementById('end');
   var card = document.getElementById('card');
   var elLogo = document.getElementById('logo');
   var elEb = document.getElementById('eb');
@@ -178,7 +223,16 @@ canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block
   var elStScore = document.getElementById('stScore');
   var elStBest = document.getElementById('stBest');
   var elMute = document.getElementById('mute');
+  var elModes = document.getElementById('modes');
+  var elModeDesc = document.getElementById('modeDesc');
+  var elSkins = document.getElementById('skins');
+  var elSkinNote = document.getElementById('skinNote');
+  var TITLE = elH.textContent;
+  var READY_SUB = elSub.textContent;
   var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function save(k, v) { try { localStorage.setItem(k, String(v)); } catch (e) {} }
+  function load(k, d) { try { var v = localStorage.getItem(k); return v == null ? d : v; } catch (e) { return d; } }
 
   var dpr = 1, sc = 1, VH = 700, VW = 400, ox = 0;
   function resize() {
@@ -194,11 +248,45 @@ canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block
   }
   window.addEventListener('resize', resize);
 
-  var best = 0;
-  try { best = parseInt(localStorage.getItem('stackrush-best') || '0', 10) || 0; } catch (e) {}
-  elBest.textContent = best;
+  // ---- modes, daily twist, skins ----
+  var MODES = { classic: 'Classic', zen: 'Zen', daily: 'Daily' };
+  var mode = load(KEY + '-mode', 'classic');
+  if (!MODES[mode]) mode = 'classic';
 
-  var blocks, cur, debris, rings, texts, sparks, camY, score, combo, state, shake, overAt;
+  function dayKey() { var d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
+  function hash(s) { var h = 2166136261; for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+  var TWISTS = [
+    { name: 'Speed day', w0: 220, sp: 1.25 },
+    { name: 'Slim base', w0: 150, sp: 1.0 },
+    { name: 'Wide and wild', w0: 260, sp: 1.4 }
+  ];
+  var dayStr = '', twist = TWISTS[0], dailyDir = 1;
+  function refreshDay() {
+    dayStr = dayKey();
+    var h = hash(dayStr);
+    twist = TWISTS[h % TWISTS.length];
+    dailyDir = ((h >>> 3) & 1) ? 1 : -1;
+  }
+  refreshDay();
+
+  var SKINS = [
+    { id: 'aurora', name: 'Aurora', need: 0, hue: function (i) { return (200 + i * 8) % 360; }, lt: function () { return 0; } },
+    { id: 'ember', name: 'Ember', need: 10, hue: function (i) { return 6 + ((i * 3) % 36); }, lt: function (i) { return (i % 3) * 2 - 2; } },
+    { id: 'mint', name: 'Mint', need: 25, hue: function (i) { return 150 + ((i * 5) % 50); }, lt: function () { return 0; } },
+    { id: 'gold', name: 'Gold', need: 40, hue: function (i) { return 42 + (i % 5) * 2; }, lt: function (i) { return ((i % 4) - 1.5) * 3; } },
+    { id: 'candy', name: 'Candy', need: 60, hue: function (i) { return i % 2 ? 186 : 332; }, lt: function () { return 0; } }
+  ];
+  var bestClassic = parseInt(load(KEY + '-best-classic', '0'), 10) || 0;
+  var skinId = load(KEY + '-skin', 'aurora');
+  function skinById(id) { for (var i = 0; i < SKINS.length; i++) if (SKINS[i].id === id) return SKINS[i]; return SKINS[0]; }
+  var skin = skinById(skinId);
+  if (bestClassic < skin.need) skin = SKINS[0];
+
+  function bestKey() { return mode === 'daily' ? KEY + '-best-daily-' + dayStr : KEY + '-best-' + mode; }
+  var best = 0;
+  function loadBest() { best = parseInt(load(bestKey(), '0'), 10) || 0; elBest.textContent = best; }
+
+  var blocks, cur, debris, rings, texts, sparks, camY, score, combo, state = 'ready', shake, overAt;
   var bgT = 0, tm = 0, muted = false;
 
   // sky stops: progress 0 (night) to 1 (sunrise)
@@ -225,17 +313,22 @@ canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block
     stars.push({ x: Math.random(), y: Math.random(), r: 0.6 + Math.random() * 1.5, sp: 1 + Math.random() * 2.5, ph: Math.random() * 6.28 });
   }
 
-  function hue(i) { return (200 + i * 8) % 360; }
+  function startWidth() { return mode === 'zen' ? 240 : (mode === 'daily' ? twist.w0 : 220); }
+  function speedFor(lvl) {
+    if (mode === 'zen') return Math.min(130 + lvl * 2, 210);
+    if (mode === 'daily') return Math.min((150 + lvl * 7) * twist.sp, 520);
+    return Math.min(150 + lvl * 7, 430);
+  }
 
   function reset() {
-    var w0 = 220;
-    blocks = [{ x: (W - w0) / 2, w: w0, hu: hue(0) }];
+    var w0 = startWidth();
+    blocks = [{ x: (W - w0) / 2, w: w0, hu: skin.hue(0), lt: skin.lt(0) }];
     debris = []; rings = []; texts = []; sparks = [];
     camY = 0; score = 0; combo = 0; shake = 0;
     elScore.textContent = '0';
     elStreak.hidden = true;
-    spawn(1);
-    updateHint();
+    spawn(mode === 'daily' ? dailyDir : 1);
+    refreshHud();
   }
 
   function spawn(dir) {
@@ -245,14 +338,83 @@ canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block
       w: p.w,
       x: dir > 0 ? 0 : W - p.w,
       dir: dir,
-      speed: Math.min(150 + lvl * 7, 430),
-      hu: hue(lvl)
+      speed: speedFor(lvl),
+      hu: skin.hue(lvl),
+      lt: skin.lt(lvl)
     };
   }
 
-  function updateHint() { elHint.hidden = !(state === 'play' && score < 3); }
+  function refreshHud() {
+    elHint.hidden = !(state === 'play' && score < 3);
+    elEnd.hidden = !(mode === 'zen' && state === 'play');
+  }
 
   function yTop(level) { return VH - BASE_MARGIN - (level + 1) * H + camY; }
+
+  // ---- card UI ----
+  var LOCK_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2" fill="currentColor"/><path d="M8 11V8a4 4 0 018 0v3"/></svg>';
+  function nextUnlock() { for (var i = 0; i < SKINS.length; i++) if (bestClassic < SKINS[i].need) return SKINS[i]; return null; }
+  function renderSkins() {
+    elSkins.innerHTML = '';
+    for (var i = 0; i < SKINS.length; i++) {
+      var k = SKINS[i];
+      var b = document.createElement('button');
+      var locked = bestClassic < k.need;
+      b.type = 'button';
+      b.className = 'skin' + (k === skin ? ' on' : '') + (locked ? ' locked' : '');
+      b.setAttribute('data-skin', k.id);
+      b.setAttribute('aria-label', k.name + (locked ? ', locked' : ''));
+      b.style.background = 'linear-gradient(135deg, hsl(' + k.hue(0) + ',88%,68%), hsl(' + k.hue(1) + ',78%,50%))';
+      if (locked) b.innerHTML = LOCK_SVG;
+      elSkins.appendChild(b);
+    }
+    var nu = nextUnlock();
+    elSkinNote.textContent = nu ? 'Style: ' + skin.name + '. Next unlock: ' + nu.name + ' at ' + nu.need + ' blocks in Classic.' : 'Style: ' + skin.name + '. All styles unlocked.';
+  }
+  function updateModeUI() {
+    var segs = elModes.querySelectorAll('.seg');
+    for (var i = 0; i < segs.length; i++) {
+      var on = segs[i].getAttribute('data-mode') === mode;
+      segs[i].classList.toggle('on', on);
+      segs[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+    if (mode === 'classic') elModeDesc.textContent = 'One miss ends the run. Unlock new block styles as you climb.';
+    else if (mode === 'zen') elModeDesc.textContent = 'No game over. Stack as high as you like, then tap End run.';
+    else elModeDesc.textContent = 'Today: ' + twist.name + '. Same twist for everyone, new every day.';
+    loadBest();
+  }
+  function toReady() {
+    if (mode === 'daily') refreshDay();
+    reset();
+    state = 'ready';
+    card.hidden = false;
+    elLogo.hidden = false;
+    elEb.textContent = 'One button arcade';
+    elH.textContent = TITLE;
+    elSub.textContent = READY_SUB;
+    elStats.hidden = true;
+    elGo.textContent = 'Tap to start';
+    updateModeUI();
+    refreshHud();
+  }
+  function setMode(m) {
+    if (state === 'play' || !MODES[m]) return;
+    mode = m;
+    save(KEY + '-mode', m);
+    toReady();
+  }
+  function setSkin(id) {
+    if (state === 'play') return;
+    var k = skinById(id);
+    if (bestClassic < k.need) {
+      elSkinNote.textContent = 'Reach ' + k.need + ' blocks in Classic to unlock ' + k.name + '.';
+      return;
+    }
+    skin = k;
+    save(KEY + '-skin', k.id);
+    renderSkins();
+    toReady();
+  }
 
   // ---- audio ----
   var actx = null;
@@ -275,13 +437,36 @@ canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block
   var scale = [261.63, 293.66, 329.63, 392.0, 440.0];
   function note(i) { return scale[i % 5] * Math.pow(2, Math.floor(i / 5) % 3); }
 
-  elMute.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
+  function stop(e) { e.stopPropagation(); }
+  elMute.addEventListener('pointerdown', stop);
+  elEnd.addEventListener('pointerdown', stop);
+  elModes.addEventListener('pointerdown', stop);
+  elSkins.addEventListener('pointerdown', stop);
+
   elMute.addEventListener('click', function (e) {
     e.stopPropagation();
     muted = !muted;
     elMute.classList.toggle('off', muted);
     elMute.setAttribute('aria-pressed', muted ? 'true' : 'false');
     elMute.setAttribute('aria-label', muted ? 'Unmute sound' : 'Mute sound');
+    elMute.blur();
+  });
+  elEnd.addEventListener('click', function (e) {
+    e.stopPropagation();
+    elEnd.blur();
+    if (state === 'play' && mode === 'zen') finish(false);
+  });
+  elModes.addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('button[data-mode]') : null;
+    if (!b) return;
+    b.blur();
+    setMode(b.getAttribute('data-mode'));
+  });
+  elSkins.addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('button[data-skin]') : null;
+    if (!b) return;
+    b.blur();
+    setSkin(b.getAttribute('data-skin'));
   });
 
   function bump() {
@@ -291,13 +476,28 @@ canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block
   }
 
   // ---- game logic ----
+  function zenMiss() {
+    var lvl = blocks.length;
+    var nd = cur.dir > 0 ? -1 : 1;
+    combo = 0;
+    elStreak.hidden = true;
+    debris.push({ x: cur.x, w: cur.w, wy: lvl * H, vy: 0, vx: cur.dir * 30, hu: cur.hu, lt: cur.lt });
+    texts.push({ t: 'Miss', lvl: lvl, life: 1 });
+    tone(180, 0.3, 'sawtooth', 0.08, 90);
+    spawn(nd);
+  }
+
   function place() {
     var p = blocks[blocks.length - 1];
     var left = Math.max(cur.x, p.x);
     var right = Math.min(cur.x + cur.w, p.x + p.w);
     var ov = right - left;
     var lvl = blocks.length;
-    if (ov <= 0) { gameOver(); return; }
+    if (ov <= 0) {
+      if (mode === 'zen') { zenMiss(); return; }
+      finish(true);
+      return;
+    }
     var diff = cur.x - p.x;
     if (Math.abs(diff) <= 5) {
       cur.x = p.x;
@@ -323,47 +523,67 @@ canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block
     } else {
       combo = 0;
       if (diff < 0) {
-        debris.push({ x: cur.x, w: p.x - cur.x, wy: lvl * H, vy: 0, vx: -40, hu: cur.hu });
+        debris.push({ x: cur.x, w: p.x - cur.x, wy: lvl * H, vy: 0, vx: -40, hu: cur.hu, lt: cur.lt });
       } else {
         var ex = p.x + p.w;
-        debris.push({ x: ex, w: cur.x + cur.w - ex, wy: lvl * H, vy: 0, vx: 40, hu: cur.hu });
+        debris.push({ x: ex, w: cur.x + cur.w - ex, wy: lvl * H, vy: 0, vx: 40, hu: cur.hu, lt: cur.lt });
       }
       cur.x = left; cur.w = ov;
       tone(note(score), 0.14, 'triangle', 0.12);
     }
     score++;
-    blocks.push({ x: cur.x, w: cur.w, hu: cur.hu });
+    blocks.push({ x: cur.x, w: cur.w, hu: cur.hu, lt: cur.lt });
     elScore.textContent = score;
     bump();
     if (combo >= 2) { elStreak.textContent = 'Streak x' + combo; elStreak.hidden = false; } else { elStreak.hidden = true; }
     spawn(cur.dir > 0 ? -1 : 1);
-    updateHint();
+    refreshHud();
   }
 
-  function gameOver() {
-    debris.push({ x: cur.x, w: cur.w, wy: blocks.length * H, vy: 0, vx: cur.dir * 30, hu: cur.hu });
+  function finish(fell) {
+    if (fell && cur) {
+      debris.push({ x: cur.x, w: cur.w, wy: blocks.length * H, vy: 0, vx: cur.dir * 30, hu: cur.hu, lt: cur.lt });
+      shake = reduceMotion ? 0 : 0.35;
+      tone(220, 0.5, 'sawtooth', 0.1, 70);
+    } else {
+      tone(392, 0.25, 'triangle', 0.1);
+      tone(523, 0.35, 'triangle', 0.08);
+    }
     cur = null;
     state = 'over';
     overAt = performance.now();
-    shake = reduceMotion ? 0 : 0.35;
-    tone(220, 0.5, 'sawtooth', 0.1, 70);
+
     var isNew = score > best;
     if (isNew) {
       best = score;
       elBest.textContent = best;
-      try { localStorage.setItem('stackrush-best', String(best)); } catch (e) {}
+      save(bestKey(), best);
     }
+    var unlocked = null;
+    if (mode === 'classic' && score > bestClassic) {
+      for (var i = 0; i < SKINS.length; i++) {
+        if (bestClassic < SKINS[i].need && score >= SKINS[i].need) unlocked = SKINS[i];
+      }
+      bestClassic = score;
+      save(KEY + '-best-classic', bestClassic);
+    }
+    renderSkins();
+
     elStreak.hidden = true;
     elLogo.hidden = true;
-    elEb.textContent = 'Game over';
-    elH.textContent = isNew && score > 0 ? 'New best!' : 'Tower down';
-    elSub.textContent = isNew && score > 0 ? 'Your tallest tower yet.' : 'Keep the streak alive and aim for the sunrise.';
+    elEb.textContent = MODES[mode] + ' run';
+    if (mode === 'zen') elH.textContent = isNew && score > 0 ? 'New best!' : 'Nicely stacked';
+    else elH.textContent = isNew && score > 0 ? 'New best!' : 'Tower down';
+    if (unlocked) elSub.textContent = 'New block style unlocked: ' + unlocked.name + '. Pick it below.';
+    else if (mode === 'zen') elSub.textContent = 'Take your time. Switch modes below when you are ready.';
+    else if (mode === 'daily') elSub.textContent = 'Come back tomorrow for a new twist.';
+    else elSub.textContent = 'Keep the streak alive and aim for the sunrise.';
     elStScore.textContent = score;
     elStBest.textContent = best;
     elStats.hidden = false;
     elGo.textContent = 'Tap to go again';
     card.hidden = false;
-    updateHint();
+    refreshHud();
   }
 
   function press() {
@@ -371,15 +591,16 @@ canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block
     if (state === 'ready') {
       state = 'play';
       card.hidden = true;
-      updateHint();
+      refreshHud();
       return;
     }
     if (state === 'play') { place(); return; }
     if (state === 'over' && performance.now() - overAt > 400) {
+      if (mode === 'daily') refreshDay();
       reset();
       state = 'play';
       card.hidden = true;
-      updateHint();
+      refreshHud();
     }
   }
 
@@ -388,7 +609,7 @@ canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block
     press();
   });
   document.addEventListener('keydown', function (e) {
-    if (e.target && e.target.id === 'mute') return;
+    if (e.target && e.target.closest && e.target.closest('button')) return;
     if (e.code === 'Space' || e.code === 'Enter') {
       e.preventDefault();
       if (!e.repeat) press();
@@ -410,14 +631,14 @@ canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block
     ctx.closePath();
   }
 
-  function drawBlock(x, y, w, hu, alpha, glow) {
+  function drawBlock(x, y, w, hu, lt, alpha, glow) {
     if (w < 0.5) return;
     var h = H - 2, yy = y + 1, r = Math.min(7, w / 2, h / 2);
     ctx.globalAlpha = alpha == null ? 1 : alpha;
     if (glow) { ctx.shadowColor = 'hsla(' + hu + ',95%,65%,0.6)'; ctx.shadowBlur = 22 * dpr * sc; }
     var g = ctx.createLinearGradient(0, yy, 0, yy + h);
-    g.addColorStop(0, 'hsl(' + hu + ',88%,68%)');
-    g.addColorStop(1, 'hsl(' + ((hu + 16) % 360) + ',78%,50%)');
+    g.addColorStop(0, 'hsl(' + hu + ',88%,' + (68 + lt) + '%)');
+    g.addColorStop(1, 'hsl(' + ((hu + 16) % 360) + ',78%,' + (50 + lt) + '%)');
     ctx.fillStyle = g;
     rr(x, yy, w, h, r);
     ctx.fill();
@@ -440,7 +661,6 @@ canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block
     ctx.fillStyle = gr;
     ctx.fillRect(x0 - 2, -2, VW + 4, VH + 4);
 
-    // rising glow behind the tower
     var gcy = VH * 0.8;
     var glow = ctx.createRadialGradient(W / 2, gcy, 0, W / 2, gcy, VH * 0.75);
     var ga = 0.1 + 0.3 * bgT;
@@ -449,7 +669,6 @@ canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block
     ctx.fillStyle = glow;
     ctx.fillRect(x0 - 2, -2, VW + 4, VH + 4);
 
-    // stars fade out toward sunrise
     var sa = 1 - bgT * 0.95;
     if (sa > 0.02) {
       ctx.fillStyle = '#ffffff';
@@ -477,7 +696,6 @@ canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block
     ctx.save();
     ctx.translate(sx, sy);
 
-    // ground slab
     var gy = yTop(0) + H;
     if (gy < VH + 40) {
       var gg = ctx.createLinearGradient(0, gy, 0, gy + 120);
@@ -489,7 +707,6 @@ canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block
       ctx.fillRect(x0 - 20, gy, VW + 40, 2);
     }
 
-    // faint height guides every 10 blocks
     ctx.font = '500 11px "Space Grotesk", system-ui, sans-serif';
     ctx.textAlign = 'left';
     for (var m = 10; m < blocks.length + 12; m += 10) {
@@ -505,14 +722,14 @@ canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block
       var b = blocks[i];
       var y = yTop(i);
       if (y > VH + H || y < -H) continue;
-      drawBlock(b.x, y, b.w, b.hu);
+      drawBlock(b.x, y, b.w, b.hu, b.lt);
     }
 
-    if (cur) drawBlock(cur.x, yTop(blocks.length), cur.w, cur.hu, 1, true);
+    if (cur) drawBlock(cur.x, yTop(blocks.length), cur.w, cur.hu, cur.lt, 1, true);
 
     for (var d = 0; d < debris.length; d++) {
       var db = debris[d];
-      drawBlock(db.x, yTop(db.wy / H), db.w, db.hu, 0.85);
+      drawBlock(db.x, yTop(db.wy / H), db.w, db.hu, db.lt, 0.85);
     }
 
     for (var r = 0; r < rings.length; r++) {
@@ -604,11 +821,11 @@ canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block
   }
 
   resize();
-  state = 'ready';
-  reset();
+  renderSkins();
+  toReady();
   requestAnimationFrame(frame);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(resize);
 })();
 </script>
-
-</body></html>
+</body>
+</html>
